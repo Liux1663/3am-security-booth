@@ -9,7 +9,27 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="stage">
+  <div id="ambientBg" aria-hidden="true"></div>
+  <div id="cinemaShell">
+    <aside class="side-wing side-left" aria-label="Security Protocol">
+      <div class="wing-kicker">● REC · QINGSHAN APARTMENTS</div>
+      <div class="wing-title">NIGHT SHIFT MANUAL</div>
+      <div class="wing-card">
+        <div class="wing-card-h">CORE ANOMALY RULES</div>
+        <ul>
+          <li><b>Face vs CCTV:</b> Always compare glass visitor with <b>CH-01 Hallway</b>.</li>
+          <li><b>Body Heat:</b> Below <b>35.0°C</b> = Mimic (Night 5+ mimics can fake 36.4°C!).</li>
+          <li><b>Paperwork:</b> Flag expired <b>2019</b> cards, impossible timestamps &amp; fake seals.</li>
+          <li><b>Apt 604 Cat:</b> Protect Grandma Su Nights 1–3 to unlock <b>Cinder</b>'s mimic hiss.</li>
+        </ul>
+      </div>
+      <div class="wing-card wing-alert">
+        <div class="wing-card-h">⚠ EMERGENCY PROTOCOL</div>
+        <p>Answer the <b>Red Phone</b> fast — but never trust a voice calling from an empty flat.</p>
+      </div>
+    </aside>
+
+    <div id="stage">
     <!-- TOP CINEMA VIEWPORT -->
     <div id="viewport">
       <img id="bgLayer" src="assets/img/bg_booth_corridor.webp" alt="Corridor" />
@@ -170,7 +190,49 @@
         <div id="codexBody" class="roster-list"></div>
       </div>
     </div>
-  </div>
+    </div><!-- /#stage -->
+
+    <aside class="side-wing side-right" aria-label="Controls and Shift Status">
+      <div class="wing-kicker">DESK CONSOLE · PC / MOBILE</div>
+      <div class="wing-title">KEYBOARD HOTKEYS</div>
+      <div class="wing-card">
+        <div class="hotkey-grid">
+          <div><kbd>1</kbd> IR Thermal Scan</div>
+          <div><kbd>2</kbd> Live CCTV Monitor</div>
+          <div><kbd>3</kbd> Inspect ID / Slip</div>
+          <div><kbd>4</kbd> Dial Apartment</div>
+          <div><kbd>5</kbd> Resident Roster</div>
+          <div><kbd>A</kbd> Buzz In (Allow)</div>
+          <div><kbd>D</kbd> Slam Steel Shutter</div>
+          <div><kbd>M</kbd> Toggle Audio</div>
+          <div><kbd>Esc</kbd> Close Monitor</div>
+        </div>
+      </div>
+      <div class="wing-card">
+        <div class="wing-card-h">SHIFT OBJECTIVES</div>
+        <p>Survive <b>7 escalating nights</b>, collect all <b>5 archival 2019 tapes</b>, and unlock all <b>4 endings</b> plus Endless Night 8+ mode.</p>
+      </div>
+    </aside>
+  </div><!-- /#cinemaShell -->
   <script src="game.js"></script>
+  <script>
+    (function () {
+      document.addEventListener('keydown', function (e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const k = e.key.toLowerCase();
+        if (k === 'escape') {
+          document.querySelectorAll('.modal:not(.hidden) .btn-close').forEach(b => b.click());
+          return;
+        }
+        const openModal = document.querySelector('.modal:not(.hidden), .overlay:not(.hidden)');
+        if (openModal && k !== 'm') return;
+        const map = { '1':'btnThermal', '2':'btnCctv', '3':'btnDoc', '4':'btnPhone', '5':'btnRoster', 'a':'btnAllow', 'd':'btnShutter', 'm':'btnMute' };
+        if (map[k]) {
+          const el = document.getElementById(map[k]);
+          if (el && !el.disabled) el.click();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
