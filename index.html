@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3:00 AM Security Booth — Don't Open The Door</title>
+  <!-- CrazyGames SDK v3 (gracefully no-ops on itch.io / local) -->
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js" async></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="stage">
+    <!-- TOP CINEMA VIEWPORT -->
+    <div id="viewport">
+      <img id="bgLayer" src="assets/img/bg_booth_corridor.webp" alt="Corridor" />
+      <img id="visitorLayer" class="hidden" alt="Visitor" />
+      <div id="mistOverlay" class="hidden" title="Drag or click to wipe condensation">
+        <div class="mist-hint">🌫 Wipe Condensation on Glass</div>
+      </div>
+      <div id="thermalRing" class="hidden">
+        <div class="thermal-cross"></div>
+        <div id="thermalReadout">--.-°C</div>
+      </div>
+      <img id="catProp" class="hidden" src="assets/img/prop_cat_calm.webp" alt="Cinder the Black Cat" title="Cinder (Apt 604's Black Cat)" />
+      <div id="shutterCurtain" class="hidden">
+        <div class="shutter-slats"></div>
+        <div class="shutter-stamp">STEEL SHUTTER LOCKED</div>
+      </div>
+      <div id="flashLayer"></div>
+
+      <!-- TOP HUD -->
+      <div id="topHud">
+        <div class="hud-pill"><span class="dot-live"></span><span id="hudClock">03:00 AM</span> · <span id="hudNight">NIGHT 1 / 7</span></div>
+        <div class="hud-right">
+          <div class="hud-pill" id="hudProgress">0 / 3</div>
+          <div class="hud-pill" id="hudSanity">SANITY 100%</div>
+          <button class="hud-btn" id="btnMute" title="Toggle Audio">🔊</button>
+        </div>
+      </div>
+
+      <!-- KNOCK / PATIENCE BAR -->
+      <div id="timerWrap" class="hidden">
+        <div id="timerLabel">VISITOR GROWING IMPATIENT...</div>
+        <div class="timer-track"><div id="timerBar"></div></div>
+      </div>
+
+      <!-- SPEECH BUBBLE -->
+      <div id="speechBox" class="hidden">
+        <div class="speech-meta">
+          <span id="speechName">---</span>
+          <span id="speechApt" class="apt-tag">APT ---</span>
+        </div>
+        <div id="speechText">...</div>
+      </div>
+
+      <!-- RED PHONE INCOMING CALL BANNER -->
+      <div id="incomingCall" class="hidden">
+        <img src="assets/img/prop_red_phone.webp" alt="Red Phone" class="phone-thumb" />
+        <div class="call-info">
+          <div class="call-title">☎ INCOMING INTERNAL LINE</div>
+          <div class="call-sub" id="callSource">Unknown Extension...</div>
+        </div>
+        <button class="btn-danger-sm" id="btnAnswerCall">ANSWER</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM CONTROL DESK -->
+    <div id="desk">
+      <div class="tool-row">
+        <button class="tool-btn" id="btnThermal">🔵 IR SCAN</button>
+        <button class="tool-btn" id="btnCctv">📹 CCTV</button>
+        <button class="tool-btn" id="btnDoc">🪪 CHECK ID</button>
+        <button class="tool-btn" id="btnPhone">☎ DIAL APT</button>
+        <button class="tool-btn" id="btnRoster">📋 ROSTER</button>
+      </div>
+      <div id="intercomLog">Shift active. Verify identity before unlocking the lobby door.</div>
+      <div class="action-row">
+        <button class="act-btn act-allow" id="btnAllow">🔓 BUZZ IN (ALLOW)</button>
+        <button class="act-btn act-shutter" id="btnShutter">🚨 SLAM SHUTTER (DENY)</button>
+      </div>
+    </div>
+
+    <!-- TITLE OVERLAY -->
+    <div id="titleOverlay" class="overlay">
+      <div class="title-card">
+        <div class="title-badge">QINGSHAN APARTMENTS · NIGHT SHIFT PROTOCOL</div>
+        <h1>3:00 AM<br/><span>SECURITY BOOTH</span></h1>
+        <p class="subtitle">Don't Open The Door. Some tenants don't return as themselves.</p>
+        <div class="rules-box">
+          <div>1. <b>Never trust a smiling face</b> — cross-check live B&amp;W Hallway CCTV.</div>
+          <div>2. <b>Scan body heat</b> — anything below 35.0°C is NOT human (until Night 5 mimics adapt).</div>
+          <div>3. <b>Inspect physical IDs &amp; dial apartments</b> — expired 2019 cards and dead lines expose anomalies.</div>
+          <div>4. <b>Protect Apt 604 Grandma Su</b> — her black cat Cinder will watch over your booth from Night 4.</div>
+        </div>
+        <button class="btn-start" id="btnStartShift">▶ BEGIN NIGHT SHIFT</button>
+        <div class="title-sub-row">
+          <button class="btn-ghost" id="btnOpenCodex">📼 ARCHIVE &amp; ENDINGS (<span id="codexCount">0/4</span>)</button>
+          <button class="btn-ghost" id="btnResetSave">↺ RESET</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CCTV -->
+    <div id="modalCctv" class="modal hidden">
+      <div class="modal-box cctv-box">
+        <div class="modal-head">
+          <span>● REC · LIVE SURVEILLANCE MONITOR</span>
+          <button class="btn-close" data-close="modalCctv">✕</button>
+        </div>
+        <div class="cctv-tabs">
+          <button class="tab-btn active" id="tabCh1">CH-01 HALLWAY</button>
+          <button class="tab-btn" id="tabCh2">CH-02 ELEVATOR</button>
+        </div>
+        <div class="cctv-screen">
+          <img id="cctvImg" src="assets/img/cctv_corridor_empty.webp" alt="CCTV" />
+          <div class="cctv-scanlines"></div>
+          <div class="cctv-stamp" id="cctvStamp">CH-01 · 03:00:00</div>
+        </div>
+        <div id="cctvNote" class="modal-note">Checking corridor visual feed...</div>
+      </div>
+    </div>
+
+    <!-- MODAL: DOCUMENT INSPECTION -->
+    <div id="modalDoc" class="modal hidden">
+      <div class="modal-box">
+        <div class="modal-head">
+          <span>🪪 SUBMITTED CREDENTIAL / SLIP</span>
+          <button class="btn-close" data-close="modalDoc">✕</button>
+        </div>
+        <div class="doc-card" id="docContent"></div>
+        <div class="doc-actions">
+          <button class="btn-warn" id="btnFlagFlaw">🚩 FLAG FORGERY (+CLUE)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: RESIDENT ROSTER -->
+    <div id="modalRoster" class="modal hidden">
+      <div class="modal-box roster-box">
+        <div class="modal-head">
+          <span>📋 QINGSHAN APARTMENTS TENANT ARCHIVE</span>
+          <button class="btn-close" data-close="modalRoster">✕</button>
+        </div>
+        <div id="rosterList" class="roster-list"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: NIGHT CLEAR / TAPE / ENDING -->
+    <div id="modalResult" class="modal hidden">
+      <div class="modal-box result-box">
+        <img id="resultImg" class="result-img hidden" alt="Ending" />
+        <div class="result-badge" id="resultBadge">SHIFT COMPLETE</div>
+        <h2 id="resultTitle">06:00 AM — DAWN</h2>
+        <div id="resultBody" class="result-body"></div>
+        <div id="tapeBox" class="tape-box hidden"></div>
+        <div class="result-actions">
+          <button class="btn-start" id="btnNextAction">CONTINUE</button>
+          <button class="btn-ghost hidden" id="btnRewardRevive">📺 WATCH AD · RESTORE SANITY &amp; RETRY NIGHT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CODEX -->
+    <div id="modalCodex" class="modal hidden">
+      <div class="modal-box roster-box">
+        <div class="modal-head">
+          <span>📼 2019 CASE ARCHIVE &amp; ENDINGS</span>
+          <button class="btn-close" data-close="modalCodex">✕</button>
+        </div>
+        <div id="codexBody" class="roster-list"></div>
+      </div>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
